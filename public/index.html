@@ -2987,6 +2987,8 @@ function step(frames = 1) {
 }
 
 function loop(ts) {
+  rafId=0;
+  if(document.hidden){last=0;acc=0;stopMusic();return;}
   if (!last) last = ts;
   const elapsed = Math.max(0, Math.min(100, ts - last));
   last = ts;
@@ -3005,9 +3007,8 @@ function loop(ts) {
     acc = 0;
   }
 
-  if(!document.hidden){render();updateMusic();}
-  else stopMusic();
-  rafId = requestAnimationFrame(loop);
+  render();updateMusic();
+  ensureLoop();
 }
 
 // Keyboard Controls (Arrows + WASD + Space/Shift/Up + M/P/Esc/F/R)
@@ -3084,6 +3085,8 @@ canvas.addEventListener('touchend', () => { input.pointerX = null; }, { passive:
 canvas.addEventListener('touchcancel', () => { input.pointerX = null; }, { passive: true });
 
 // Auto-Pause on Tab Hidden / Focus Lost
+function ensureLoop(){if(!document.hidden&&!rafId)rafId=requestAnimationFrame(loop);}
+function suspendLoop(){if(rafId)cancelAnimationFrame(rafId);rafId=0;last=0;acc=0;}
 function onFocusLost() {
   saveRecords();if (game && game.mode === MODES.PLAY) togglePause();
   resetControls();
@@ -3092,7 +3095,7 @@ function onFocusLost() {
 }
 window.addEventListener('blur', onFocusLost);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) onFocusLost();
+  if (document.hidden){onFocusLost();suspendLoop();}else ensureLoop();
 });
 
 // Touch Controls Binding
@@ -3167,7 +3170,8 @@ if (dom.langTrBtn) dom.langTrBtn.addEventListener('click', () => setLang('tr'));
 window.addEventListener('resize', fit);
 document.addEventListener('fullscreenchange', fit);
 document.addEventListener('webkitfullscreenchange', fit);
-window.addEventListener('pagehide',onFocusLost);
+window.addEventListener('pagehide',()=>{onFocusLost();suspendLoop();});
+window.addEventListener('pageshow',()=>{fit();ensureLoop();});
 
 // QA & Telemetry Inspection Hook
 window.render_game_to_text = () => JSON.stringify({
@@ -3219,7 +3223,7 @@ syncStaticLabels();
 fit();
 openMenu();
 if(portalPending){portal.initializeCrazy().then(()=>{game=createGame(MODES.MENU);lastHud='';lastRail='';syncStaticLabels();document.documentElement.lang=lang;portal.loadingFinished();fit();updateOverlay();render();});}else portal.loadingFinished();
-rafId = requestAnimationFrame(loop);
+ensureLoop();
 </script>
 </body>
 </html>

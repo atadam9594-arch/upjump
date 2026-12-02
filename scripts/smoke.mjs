@@ -80,8 +80,8 @@ const storage = {
 };
 
 const source = match[1] + '\nwindow.__test = { loop, frame:()=>game.frame, energy:v=>game.energy=v, player:()=>game.player, game:()=>game, biome:getBiomeState, records:()=>({bestScore,bestAlt}), fit, setAlt:v=>{game.dist=v;totalScore(game)}, target:nextTarget, reload:()=>reloadProgress(),cloud:v=>{cloudStorage=v;reloadProgress()}, beginBoss:()=>beginBoss(game), bossHit:()=>bossHit(game), bossDamage:()=>bossDamage(game), setWallet:v=>wallet=v, bank:()=>bankRun(game), rescue:()=>rescueExpedition(game), win:()=>winExpedition(game) }';
-new Function('window', 'document', 'localStorage', 'requestAnimationFrame', 'Math', 'performance', source)(
-  window, document, storage, () => 1, Math, { now: () => 1000 }
+new Function('window', 'document', 'localStorage', 'requestAnimationFrame', 'Math', 'performance', 'cancelAnimationFrame', source)(
+  window, document, storage, () => 1, Math, { now: () => 1000 }, () => {}
 );
 
 const state = () => JSON.parse(window.render_game_to_text());
@@ -137,6 +137,10 @@ assert.equal(state().mode, 'paused');
 document.hidden = false;
 pageEvents.get('keydown')({ key: 'Escape', repeat: false, preventDefault() {} });
 assert.equal(state().mode, 'playing');
+
+winEvents.get('pagehide')();assert.equal(state().mode,'paused');
+winEvents.get('pageshow')();assert.equal(state().mode,'paused','History navigation must not resume the game automatically');
+pageEvents.get('keydown')({key:'Escape',repeat:false,preventDefault(){}});assert.equal(state().mode,'playing');
 
 // 8. Portal SDK ad-break pause/resume bridge
 assert.ok(window.UpJumpPortal, 'Missing UpJumpPortal SDK bridge');
