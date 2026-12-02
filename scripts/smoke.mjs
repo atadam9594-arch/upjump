@@ -176,6 +176,10 @@ assert.equal(state().progression.suit,1);
 assert.equal(records.get('upjump-suit'),'1');
 window.innerWidth=907;window.innerHeight=510;window.__test.fit();
 assert.ok(parseInt(element('gameWrapper').style.height)<=510);
+window.innerWidth=3840;window.innerHeight=2160;document.fullscreenElement=element('gameWrapper');window.__test.fit();
+assert.equal(parseInt(element('gameWrapper').style.height),2160,'Fullscreen must use all available height on 4K displays');
+assert.equal(parseInt(element('gameWrapper').style.width),1350,'Fullscreen must preserve aspect ratio');
+document.fullscreenElement=null;window.innerWidth=390;window.innerHeight=720;window.__test.fit();
 // Sky Frontiers modes and rescue regression checks
 element('expeditionBtn').click();window.startGame();
 assert.equal(state().course.mode,'expedition');

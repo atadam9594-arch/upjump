@@ -1111,6 +1111,7 @@ function loadInt(key, max = 1e9) {
 }
 
 function detectInitialLang() {
+  try{const requested=new URLSearchParams(window.location?.search||'').get('lang');if(requested==='en'||requested==='tr')return requested;}catch{}
   const saved = safeStorage.get('upjump-lang');
   if (saved === 'en' || saved === 'tr') return saved;
   const navLang = (typeof navigator !== 'undefined' && navigator && navigator.language) ? navigator.language.toLowerCase() : 'en';
@@ -2887,11 +2888,12 @@ function fit() {
   const isCompact = vw <= 540;
   const pad = isCompact ? 0 : 20;
   // Reserve actual sidebar width instead of allowing rails to push the canvas off-screen.
-  const railSpace=vw>=1100&&vh>=500?2*(Math.min(220,Math.max(150,vw*.16))+24):0;
+  const fullscreen=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const railSpace=!fullscreen&&vw>=1100&&vh>=500?2*(Math.min(220,Math.max(150,vw*.16))+24):0;
   const usable=Math.max(1,vw-railSpace);
   const scale = isCompact
     ? Math.min(vw / W, vh / H)
-    : clamp(Math.min((usable - pad) / W, (vh - pad) / H), 0.15, 2.2);
+    : Math.max(0.01,Math.min((usable - (fullscreen?0:pad)) / W, (vh - (fullscreen?0:pad)) / H));
 
   dom.wrapper.style.width = `${Math.round(W * scale)}px`;
   dom.wrapper.style.height = `${Math.round(H * scale)}px`;
@@ -2907,7 +2909,7 @@ function fit() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   if (dom.fullscreenBtn) {
-    const canFs = !!(document && (document.fullscreenEnabled || dom.wrapper.requestFullscreen));
+    const canFs = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || dom.wrapper.requestFullscreen || dom.wrapper.webkitRequestFullscreen);
     dom.fullscreenBtn.hidden=embedded||portal.sdkName()==='crazygames'||!canFs;
   }
 }
@@ -2974,8 +2976,8 @@ function togglePause() {
 
 async function toggleFullscreen() {
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else if (dom.wrapper.requestFullscreen) await dom.wrapper.requestFullscreen();
+    if (document.fullscreenElement||document.webkitFullscreenElement){const exit=document.exitFullscreen||document.webkitExitFullscreen;await exit?.call(document);}
+    else{const enter=dom.wrapper.requestFullscreen||dom.wrapper.webkitRequestFullscreen;await enter?.call(dom.wrapper);}
   } catch {}
 }
 
@@ -3164,6 +3166,8 @@ if (dom.langTrBtn) dom.langTrBtn.addEventListener('click', () => setLang('tr'));
 
 window.addEventListener('resize', fit);
 document.addEventListener('fullscreenchange', fit);
+document.addEventListener('webkitfullscreenchange', fit);
+window.addEventListener('pagehide',onFocusLost);
 
 // QA & Telemetry Inspection Hook
 window.render_game_to_text = () => JSON.stringify({
