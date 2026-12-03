@@ -757,7 +757,19 @@ body{background:radial-gradient(ellipse at 25% 15%,#345786 0%,#142749 43%,#090f2
 @media(max-width:1099px),(max-height:499px){#ascensionRail,#flightRail{display:none}}
 @media(min-width:1100px) and (min-height:500px){#ascensionRail,#flightRail{width:clamp(150px,16vw,220px);margin:0 12px}.rail-title{font-size:21px}}
 @media(max-height:650px){#heroArt{display:none}#overlayLead{font-size:11px;margin-bottom:5px}#overlayStats{padding:4px 0;margin-bottom:4px}.overlay-card{padding:9px 12px}#playBtn{min-height:38px;padding:9px;margin:2px 0 6px}#suitBtn,#wardrobeToggle,#shopToggle,#musicBtn{min-height:26px;padding:4px}.controls{margin-top:4px}}
-/* Let the touch-sized HUD buttons stay 44px on narrow phones. */
+/* Compact touch screens still need full-sized, non-overlapping actions. */
+@media (pointer: coarse) and (max-height: 650px) {
+  .hud-actions .icon-btn { width:44px; height:44px; }
+  #playBtn { min-height:44px; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
+  .hud-actions { flex:none; margin-left:auto; }
+  .score-block { min-width:0; overflow:hidden; padding-inline:4px; }
+  .score-main, .score-meta { gap:3px; }
+  #scoreDisplay { font-size:17px; }
+  .score-meta { font-size:9px; }
+  #overlayTitle.sr-brand ~ #overlayStats { display:none; }
+}
 @media(max-width:360px){.hud-top{gap:3px}.score-block{min-width:100px}}
 #modeSelect{grid-template-columns:repeat(4,1fr);gap:4px}.mode-choice{font-size:10px}#qualityBtn{background:#214764;color:#fff3ba;border:1px solid #a1c9e277;border-radius:7px;font:800 10px system-ui;padding:5px;cursor:pointer;width:100%;margin:2px 0}#saveStatus{font-size:10px;color:#ffe1a4;margin:3px} @media(max-width:360px){.mode-choice{font-size:9px;padding:5px 1px}}</style>
 </head>
@@ -974,6 +986,7 @@ const I18N = {
     paused: 'MOLA',
     pausedKicker: 'Oyun Duraklatıldı',
     pausedLead: 'Hazır olduğunda devam et. Enerji %100 olduğunda Space ile Nova Dash aç.',
+    pausedLeadTouch: 'Enerji %100 olduğunda Nova Dash için NOVA düğmesine dokun.',
     menuLead: 'Yıldızları topla, zincir kur ve %100 enerjide Nova Dash ile gökyüzüne fırlat.',
     overDrone: 'Drone ile çarpıştın',
     overFall: 'Boşluğa düştün',
@@ -984,6 +997,7 @@ const I18N = {
     guide2: '%100 Nova Dash',
     guide3: 'Drone parçala',
     controls: '←/→ veya A/D ile yön ver · Space: Nova Dash · P/Esc: Duraklat · M: Ses',
+    controlsTouch: 'Yön vermek için sürükle veya ok düğmelerine dokun.',
     missionCollect: n => `${n} yıldız topla`,
     missionSpring: n => `${n} yaylı platforma bas`,
     missionNova: n => `Nova Dash ile ${n} drone kır`,
@@ -1017,6 +1031,7 @@ const I18N = {
     paused: 'PAUSED',
     pausedKicker: 'Game Paused',
     pausedLead: 'Jump back in anytime. Press Space at 100% energy to unleash Nova Dash.',
+    pausedLeadTouch: 'Tap NOVA at 100% energy to unleash Nova Dash.',
     menuLead: 'Collect stars, chain combos, and unleash Nova Dash at 100% energy to smash drones.',
     overDrone: 'Hit by Patrol Drone',
     overFall: 'Fell Below',
@@ -1027,6 +1042,7 @@ const I18N = {
     guide2: '100% Nova Dash',
     guide3: 'Smash Drones',
     controls: 'Move: ←/→ or A/D · Nova Dash: Space · Pause: P/Esc · Mute: M',
+    controlsTouch: 'Drag or tap the arrow buttons to steer.',
     missionCollect: n => `Collect ${n} stars`,
     missionSpring: n => `Hit ${n} spring pads`,
     missionNova: n => `Smash ${n} drone with Nova`,
@@ -1454,6 +1470,10 @@ function setLang(next) {
   syncHud();
 }
 
+function usesTouchControls() {
+  return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+}
+
 function syncStaticLabels() {
   const s = t();
   if (dom.bestLabel) dom.bestLabel.textContent = s.best;
@@ -1461,7 +1481,7 @@ function syncStaticLabels() {
   if (dom.guide1) dom.guide1.textContent = s.guide1;
   if (dom.guide2) dom.guide2.textContent = s.guide2;
   if (dom.guide3) dom.guide3.textContent = s.guide3;
-  if (dom.controlsHint) dom.controlsHint.textContent = s.controls;
+  if (dom.controlsHint) dom.controlsHint.textContent = usesTouchControls() ? s.controlsTouch : s.controls;
   if (dom.overlayRestartBtn) dom.overlayRestartBtn.textContent = s.restart;
   if (dom.overlayMenuBtn) dom.overlayMenuBtn.textContent = s.mainMenu;
   if (dom.fullscreenBtn) dom.fullscreenBtn.setAttribute('aria-label', s.ariaFull);
@@ -2669,7 +2689,22 @@ function drawGame(g) {
     ctx.fillStyle = '#dff6ff';
     ctx.font = '700 13px "Avenir Next", system-ui, sans-serif';
     ctx.textAlign = 'center';
-    const touch=typeof window.matchMedia==='function'&&window.matchMedia('(pointer: coarse)').matches;ctx.fillText(touch?(lang==='tr'?'DOKUN VE SÜRÜKLE':'TOUCH & DRAG'):'←   /   →',W/2,H-120);const arrow=8+Math.sin(ambientT*.15)*4;ctx.strokeStyle='#dff6ff';ctx.lineWidth=2.5;for(const side of [-1,1]){const x=W/2+side*(70+arrow),y=H-125;ctx.beginPath();ctx.moveTo(x-side*8,y-6);ctx.lineTo(x,y);ctx.lineTo(x-side*8,y+6);ctx.stroke();}
+    const touch = usesTouchControls();
+    const hint = touch ? (lang === 'tr' ? 'DOKUN VE SÜRÜKLE' : 'TOUCH & DRAG') : '←   /   →';
+    if (touch) {
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#102941';
+      ctx.lineWidth = 3.2;
+      ctx.strokeText(hint, W / 2, H - 120);
+    }
+    ctx.fillText(hint, W / 2, H - 120);
+    const arrow = 8 + Math.sin(ambientT * .15) * 4;
+    for (const side of [-1, 1]) {
+      const x = W / 2 + side * (70 + arrow), y = H - 125;
+      ctx.beginPath(); ctx.moveTo(x - side * 8, y - 6); ctx.lineTo(x, y); ctx.lineTo(x - side * 8, y + 6);
+      if (touch) { ctx.strokeStyle = '#102941'; ctx.lineWidth = 5; ctx.stroke(); }
+      ctx.strokeStyle = '#dff6ff'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -2726,7 +2761,7 @@ function syncHud() {syncProgress();
   dom.combo.classList.toggle('hot', game.combo >= 3);
 
   dom.energyFill.style.width = `${energyPct}%`;
-  const touch=typeof window.matchMedia==='function'&&window.matchMedia('(pointer: coarse)').matches;
+  const touch = usesTouchControls();
   dom.energyLabel.textContent = ready ? (touch?(lang==='tr'?'NOVA HAZIR':'NOVA READY'):s.energyReady) : `${energyPct}%`;
   if (dom.energyPanel) dom.energyPanel.classList.toggle('ready', ready);
 
@@ -2861,7 +2896,7 @@ function updateOverlay() {
   } else if (isPause) {
     dom.overlayKicker.textContent = s.pausedKicker;
     dom.overlayTitle.textContent = s.paused;
-    dom.overlayLead.textContent = s.pausedLead;
+    dom.overlayLead.textContent = usesTouchControls() ? s.pausedLeadTouch : s.pausedLead;
     dom.playBtn.textContent = s.resume;
     dom.overlayStats.innerHTML = statsHtml([
       [game.score, s.score],

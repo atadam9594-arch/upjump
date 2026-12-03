@@ -66,7 +66,10 @@ const document = {
   addEventListener(type, handler) { pageEvents.set(type, handler); },
   exitFullscreen() {},
 };
+// Drive both pointer types without requiring a browser for the smoke test.
+let coarsePointer = false;
 const window = {
+  matchMedia: query => ({ matches: query === '(pointer: coarse)' && coarsePointer }),
   Image:class{constructor(){this.complete=true;this.naturalWidth=128;this.naturalHeight=128;}},
   innerWidth: 390,
   innerHeight: 720,
@@ -126,6 +129,18 @@ assert.equal(records.get('upjump-sound'), '0');
 element('pauseBtn').click();
 assert.equal(state().mode, 'paused');
 assert.equal(element('overlayMenuBtn').hidden, false);
+assert.match(element('overlayLead').textContent, /Space/);
+assert.match(element('controlsHint').textContent, /A\/D/);
+coarsePointer = true;
+element('langTrBtn').click();
+assert.match(element('overlayLead').textContent, /NOVA düğmesine dokun/);
+assert.match(element('controlsHint').textContent, /sürükle/);
+assert.doesNotMatch(element('overlayLead').textContent + element('controlsHint').textContent, /Space|A\/D/);
+element('langEnBtn').click();
+assert.match(element('overlayLead').textContent, /Tap NOVA/);
+assert.match(element('controlsHint').textContent, /Drag or tap/);
+coarsePointer = false;
+element('langTrBtn').click();
 element('overlayMenuBtn').click();
 assert.equal(state().mode, 'menu');
 
