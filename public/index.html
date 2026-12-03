@@ -757,7 +757,8 @@ body{background:radial-gradient(ellipse at 25% 15%,#345786 0%,#142749 43%,#090f2
 @media(max-width:1099px),(max-height:499px){#ascensionRail,#flightRail{display:none}}
 @media(min-width:1100px) and (min-height:500px){#ascensionRail,#flightRail{width:clamp(150px,16vw,220px);margin:0 12px}.rail-title{font-size:21px}}
 @media(max-height:650px){#heroArt{display:none}#overlayLead{font-size:11px;margin-bottom:5px}#overlayStats{padding:4px 0;margin-bottom:4px}.overlay-card{padding:9px 12px}#playBtn{min-height:38px;padding:9px;margin:2px 0 6px}#suitBtn,#wardrobeToggle,#shopToggle,#musicBtn{min-height:26px;padding:4px}.controls{margin-top:4px}}
-@media(max-width:360px){.hud-top{gap:3px}.score-block{min-width:100px}.icon-btn{width:32px;height:32px}}
+/* Let the touch-sized HUD buttons stay 44px on narrow phones. */
+@media(max-width:360px){.hud-top{gap:3px}.score-block{min-width:100px}}
 #modeSelect{grid-template-columns:repeat(4,1fr);gap:4px}.mode-choice{font-size:10px}#qualityBtn{background:#214764;color:#fff3ba;border:1px solid #a1c9e277;border-radius:7px;font:800 10px system-ui;padding:5px;cursor:pointer;width:100%;margin:2px 0}#saveStatus{font-size:10px;color:#ffe1a4;margin:3px} @media(max-width:360px){.mode-choice{font-size:9px;padding:5px 1px}}</style>
 </head>
 <body>
