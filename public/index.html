@@ -782,6 +782,46 @@ body{background:radial-gradient(ellipse at 25% 15%,#345786 0%,#142749 43%,#090f2
 @media (orientation: portrait) and (max-width: 540px) and (min-height: 651px) {
   #overlay[data-view="menu"] #heroArt { height:76px; }
 }
+/* Keep the menu readable on short touch screens without widening the playfield. */
+.upjump-menu-identity,.upjump-menu-actions{display:contents}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:480px){
+  #gameWrapper:has(#overlay[data-view="menu"]){width:min(760px,calc(100vw - 20px))!important}
+  #gameWrapper:has(#overlay[data-view="menu"]) #gameCanvas{object-fit:cover}
+  #gameWrapper:has(#overlay[data-view="menu"]) #hud{z-index:25}
+  #gameWrapper:has(#overlay[data-view="menu"]) :is(.score-block,#energyPanel,#missionWrap){visibility:hidden}
+  #overlay[data-view="menu"]{padding:54px 8px 8px;overflow:hidden}
+  #overlay[data-view="menu"] .overlay-card{
+    display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;
+    width:100%;height:100%;max-height:100%;min-height:0;grid-template-rows:minmax(0,1fr);overflow:hidden;padding:11px 12px;
+  }
+  #overlay[data-view="menu"] .upjump-menu-identity{
+    display:flex;flex-direction:column;align-items:stretch;justify-content:safe center;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+    border-right:1px solid #a1c9e244;padding-right:11px;
+  }
+  #overlay[data-view="menu"] .upjump-menu-actions{
+    display:block;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;
+    touch-action:pan-y;padding:2px 4px 6px 2px;
+  }
+  #overlay[data-view="menu"] .upjump-menu-identity > *{flex-shrink:0}
+  #overlay[data-view="menu"] .overlay-bar{gap:6px;margin-bottom:7px}
+  #overlay[data-view="menu"] .brand-kicker{font-size:9px}
+  #overlay[data-view="menu"] .logo-svg{max-width:190px;height:41px}
+  #overlay[data-view="menu"] .lang-btn{min-height:35px;padding-inline:6px}
+  #overlay[data-view="menu"] #heroArt{display:block;height:clamp(52px,18dvh,72px);margin:1px 0 4px}
+  #overlay[data-view="menu"] #overlayLead{margin:0 0 3px;line-height:1.35}
+  #overlay[data-view="menu"] #overlayStats[data-empty-record="true"]{display:none}
+  #overlay[data-view="menu"] #modeSelect{gap:4px;margin:0 0 5px}
+  #overlay[data-view="menu"] .mode-choice{min-width:0;min-height:44px;font-size:clamp(8px,1.3vw,11px);padding-inline:2px}
+  #overlay[data-view="menu"] #stagePicker button{min-height:34px}
+  #overlay[data-view="menu"] #mapToggle{min-height:31px}
+  #overlay[data-view="menu"] #playBtn{min-height:44px}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:340px){
+  #overlay[data-view="menu"] .overlay-bar{margin-bottom:4px}
+  #overlay[data-view="menu"] .logo-svg{height:34px}
+  #overlay[data-view="menu"] #heroArt{height:52px}
+  #overlay[data-view="menu"] #overlayLead{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -839,6 +879,7 @@ body{background:radial-gradient(ellipse at 25% 15%,#345786 0%,#142749 43%,#090f2
 
   <div id="overlay">
     <div class="overlay-card">
+      <div class="upjump-menu-identity">
       <div class="overlay-bar">
         <div id="overlayKicker" class="brand-kicker">Brego Games Originals</div>
         <div class="lang-switch" role="group" aria-label="Language">
@@ -892,6 +933,8 @@ body{background:radial-gradient(ellipse at 25% 15%,#345786 0%,#142749 43%,#090f2
         </div>
       </div>
 
+      </div>
+      <div class="upjump-menu-actions">
       <div id="overlayStats"></div>
 
       <div id="modeSelect"><button id="expeditionBtn" class="mode-choice" type="button"></button><button id="endlessBtn" class="mode-choice" type="button"></button><button id="dailyBtn" class="mode-choice" type="button"></button><button id="bonusBtn" class="mode-choice" type="button"></button></div><div id="stagePicker" hidden><button type="button" id="stagePrev" aria-label="Previous level">‹</button><div><div id="stageName"></div><div id="stageMedals"></div></div><button type="button" id="stageNext" aria-label="Next level">›</button></div><button id="mapToggle" type="button" hidden></button><div id="campaignMap" hidden><button id="levelNode0" type="button" class="level-node"><span id="levelLabel0"></span><small id="levelStars0"></small></button><button id="levelNode1" type="button" class="level-node"><span id="levelLabel1"></span><small id="levelStars1"></small></button><button id="levelNode2" type="button" class="level-node"><span id="levelLabel2"></span><small id="levelStars2"></small></button><button id="levelNode3" type="button" class="level-node"><span id="levelLabel3"></span><small id="levelStars3"></small></button><button id="levelNode4" type="button" class="level-node"><span id="levelLabel4"></span><small id="levelStars4"></small></button><button id="levelNode5" type="button" class="level-node"><span id="levelLabel5"></span><small id="levelStars5"></small></button><button id="levelNode6" type="button" class="level-node"><span id="levelLabel6"></span><small id="levelStars6"></small></button><button id="levelNode7" type="button" class="level-node"><span id="levelLabel7"></span><small id="levelStars7"></small></button><button id="levelNode8" type="button" class="level-node"><span id="levelLabel8"></span><small id="levelStars8"></small></button><button id="levelNode9" type="button" class="level-node"><span id="levelLabel9"></span><small id="levelStars9"></small></button></div><p id="modeBrief"></p><button id="playBtn" type="button">BAŞLA</button><div id="badgeSummary" hidden></div><button id="suitBtn" type="button"></button><button id="wardrobeToggle" type="button"></button><div id="wardrobePanel" hidden><div id="wardrobeWallet"></div><div id="wardrobeControls"><button id="wardrobePrev" type="button">‹</button><div><img id="wardrobeImage" alt="" src="./assets/original/pilot0_rise.svg"><div id="wardrobeName"></div></div><button id="wardrobeNext" type="button">›</button></div><button id="wardrobeBuy" type="button"></button></div><button id="shopToggle" type="button"></button><button id="musicBtn" type="button"></button><button id="qualityBtn" type="button"></button><div id="saveStatus" hidden role="status"></div><div id="shopPanel" hidden><div id="shopWallet"></div><div id="shopControls"><button id="shopPrev" type="button">‹</button><div id="shopItem"></div><button id="shopNext" type="button">›</button></div><button id="shopBuy" type="button"></button></div>
@@ -902,6 +945,7 @@ body{background:radial-gradient(ellipse at 25% 15%,#345786 0%,#142749 43%,#090f2
       </div>
 
       <p id="controlsHint" class="controls"></p>
+      </div>
     </div>
   </div>
 </div><aside id="flightRail" aria-hidden="true"><div class="rail-kicker">NOVA / 02</div><div class="rail-title" id="railGoalTitle">NEXT TARGET</div><div class="rail-value" id="railTarget">80m</div><div class="rail-note" id="railNote"></div><div class="rail-kicker" id="railRecordLabel">PERSONAL BEST</div><div class="rail-value" id="railBest">0m</div></aside>
