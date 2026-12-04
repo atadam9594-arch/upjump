@@ -771,7 +771,18 @@ body{background:radial-gradient(ellipse at 25% 15%,#345786 0%,#142749 43%,#090f2
   #overlayTitle.sr-brand ~ #overlayStats { display:none; }
 }
 @media(max-width:360px){.hud-top{gap:3px}.score-block{min-width:100px}}
-#modeSelect{grid-template-columns:repeat(4,1fr);gap:4px}.mode-choice{font-size:10px}#qualityBtn{background:#214764;color:#fff3ba;border:1px solid #a1c9e277;border-radius:7px;font:800 10px system-ui;padding:5px;cursor:pointer;width:100%;margin:2px 0}#saveStatus{font-size:10px;color:#ffe1a4;margin:3px} @media(max-width:360px){.mode-choice{font-size:9px;padding:5px 1px}}</style>
+#modeSelect{grid-template-columns:repeat(4,1fr);gap:4px}.mode-choice{font-size:10px}#qualityBtn{background:#214764;color:#fff3ba;border:1px solid #a1c9e277;border-radius:7px;font:800 10px system-ui;padding:5px;cursor:pointer;width:100%;margin:2px 0}#saveStatus{font-size:10px;color:#ffe1a4;margin:3px} @media(max-width:360px){.mode-choice{font-size:9px;padding:5px 1px}}
+/* Put the pilot and first launch ahead of placeholder stats on narrow phones. */
+@media (orientation: portrait) and (max-width: 540px) {
+  #gameWrapper:has(#overlay[data-view="menu"]) :is(.score-block,#energyPanel) {
+    visibility: hidden;
+  }
+  #overlay[data-view="menu"] #overlayStats[data-empty-record="true"] { display:none; }
+}
+@media (orientation: portrait) and (max-width: 540px) and (min-height: 651px) {
+  #overlay[data-view="menu"] #heroArt { height:76px; }
+}
+</style>
 </head>
 <body>
 <aside id="ascensionRail" aria-hidden="true"><div class="rail-kicker">UPJUMP / 01</div><div class="rail-title" id="railMapTitle">ASCENSION</div><div id="railMap"></div></aside><div id="gameWrapper">
@@ -1396,7 +1407,7 @@ function updateMusic(){
  }
 }
 function toggleMusic(){musicEnabled=!musicEnabled;safeStorage.set('upjump-music',musicEnabled?'1':'0');if(!musicEnabled)stopMusic();else unlockAudio();syncMusicButton();}
-function syncMusicButton(){const el=document.getElementById('musicBtn');el.textContent=(lang==='tr'?'MÜZİK':'MUSIC')+' '+(musicEnabled?'ON':'OFF');el.setAttribute('aria-pressed',String(musicEnabled));}
+function syncMusicButton(){const el=document.getElementById('musicBtn');el.textContent=lang==='tr'?(musicEnabled?'MÜZİK AÇIK':'MÜZİK KAPALI'):(musicEnabled?'MUSIC ON':'MUSIC OFF');el.setAttribute('aria-pressed',String(musicEnabled));}
 const sfx = {
   bounce(combo) {
     const base = PENTATONIC[Math.min(combo, PENTATONIC.length - 1)] || 330;
@@ -2846,8 +2857,10 @@ function syncModeMenu(isMenu){
  const badgeSummary=document.getElementById('badgeSummary');badgeSummary.hidden=!isMenu||shopOpen||wardrobeOpen;badgeSummary.textContent=(lang==='tr'?'BAŞARIM ':'BADGES ')+Object.keys(badges).length+'/'+BADGES.length+' · '+BADGES.filter(b=>badges[b.id]).map(b=>lang==='tr'?b.tr:b.en).slice(-1).join('');
  const stage=STAGES[selectedStage],picker=document.getElementById('stagePicker');
  picker.hidden=!isMenu||selectedMode!=='expedition'||shopOpen||wardrobeOpen;
- document.getElementById('stagePrev').disabled=selectedStage===0;
- document.getElementById('stageNext').disabled=selectedStage>=unlockedStage();
+ const stagePrev=document.getElementById('stagePrev'),stageNext=document.getElementById('stageNext');
+ stagePrev.disabled=selectedStage===0;stageNext.disabled=selectedStage>=unlockedStage();
+ stagePrev.setAttribute('aria-label',lang==='tr'?'Önceki bölüm':'Previous level');
+ stageNext.setAttribute('aria-label',lang==='tr'?'Sonraki bölüm':'Next level');
  document.getElementById('stageName').textContent=(selectedStage+1)+' / '+STAGES.length+' · '+stageName(stage)+' · '+stage.alt+'m'+([4,9].includes(selectedStage)?' · BOSS':'');
  document.getElementById('stageMedals').textContent='★'.repeat(medals[selectedStage])+'☆'.repeat(3-medals[selectedStage])+' · '+medals.reduce((a,b)=>a+b,0)+'/30';
  document.getElementById('modeBrief').textContent=selectedMode==='expedition'?(lang==='tr'?'Ek yıldız: '+stage.stars+' nesne / '+stage.perfect+' kusursuz iniş (kurtarmasız)':'Extra stars: '+stage.stars+' pickups / '+stage.perfect+' perfect landings (no rescue)'):(lang==='tr'?'Sınır yok • rekorunu kır':'No limits • beat your record');
@@ -2861,6 +2874,8 @@ function updateOverlay() {
   const isMenu = game.mode === MODES.MENU;
   const isPlay = game.mode === MODES.PLAY;
   const isPause = game.mode === MODES.PAUSE;
+  dom.overlay.setAttribute("data-view", game.mode);
+  dom.overlayStats.setAttribute("data-empty-record", String(isMenu && !bestScore && !bestAlt && !totalRuns));
   dom.playBtn.disabled=portalPending;
 
   syncModeMenu(isMenu);
