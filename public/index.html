@@ -3052,6 +3052,8 @@ function openMenu() {
 }
 
 function primaryAction() {
+  // A just-finished run can put the new result button under a late Nova tap.
+  if (game.mode === MODES.OVER && Date.now() - lastDeathMs < 350) return;
   if (game.mode === MODES.MENU || game.mode === MODES.OVER) {
     if(game.won&&game.course==='expedition'&&game.stageIndex<STAGES.length-1)chooseStage(game.stageIndex+1);
     startGame();
