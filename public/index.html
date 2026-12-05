@@ -2824,7 +2824,8 @@ function syncHud() {syncProgress();
   if (dom.missionBar) {
     dom.missionBar.style.width = `${Math.round(game.boss?(1-game.boss.hp/game.boss.maxHp)*100:(game.mission.progress / game.mission.target)*100)}%`;
   }
-  if (dom.missionWrap) dom.missionWrap.hidden = game.mode === MODES.MENU;
+  if (dom.missionWrap) dom.missionWrap.hidden = game.mode === MODES.MENU || game.mode === MODES.OVER;
+  if (dom.energyPanel) dom.energyPanel.hidden = game.mode === MODES.OVER;
 
   dom.banner.textContent = game.banner;
   dom.banner.classList.toggle('show', game.bannerTimer > 0 && game.mode === MODES.PLAY);
@@ -2918,6 +2919,14 @@ function updateOverlay() {
   const isMenu = game.mode === MODES.MENU;
   const isPlay = game.mode === MODES.PLAY;
   const isPause = game.mode === MODES.PAUSE;
+  const won = game.mode === MODES.OVER && game.won;
+  const next = won && game.course === 'expedition' ? STAGES[game.stageIndex + 1] : null;
+  if (dom.controlsHint) {
+    dom.controlsHint.hidden = won && !next;
+    dom.controlsHint.textContent = next
+      ? (lang === 'tr' ? 'Sıradaki: ' : 'Next: ') + stageName(next) + ' · ' + next.alt + ' m'
+      : usesTouchControls() ? s.controlsTouch : s.controls;
+  }
   dom.overlay.setAttribute("data-view", game.mode);
   dom.overlayStats.setAttribute("data-empty-record", String(isMenu && !bestScore && !bestAlt && !totalRuns));
   dom.playBtn.disabled=portalPending;
@@ -3043,6 +3052,8 @@ function openMenu() {
 }
 
 function primaryAction() {
+  // A just-finished run can put the new result button under a late Nova tap.
+  if (game.mode === MODES.OVER && Date.now() - lastDeathMs < 350) return;
   if (game.mode === MODES.MENU || game.mode === MODES.OVER) {
     if(game.won&&game.course==='expedition'&&game.stageIndex<STAGES.length-1)chooseStage(game.stageIndex+1);
     startGame();
