@@ -822,6 +822,11 @@ body{background:radial-gradient(ellipse at 25% 15%,#345786 0%,#142749 43%,#090f2
   #overlay[data-view="menu"] #heroArt{height:52px}
   #overlay[data-view="menu"] #overlayLead{font-size:10px}
 }
+/* Keep the full guardian silhouette visible during touch play. */
+#hud.guardian-touch :is(#energyPanel,#banner) { opacity:0; pointer-events:none; }
+#hud.guardian-touch #missionWrap {background:#102941ef;border-color:#ffce837a;}
+#hud.guardian-touch #missionPill {font-size:clamp(9px,2.6vw,12px);color:#fff0cc;}
+#hud.guardian-touch #missionBar {background:linear-gradient(90deg,#fa855c,#ffce83);}
 </style>
 </head>
 <body>
@@ -1116,6 +1121,7 @@ const I18N = {
 };
 
 const dom = {
+  hud: document.getElementById('hud'),
   wrapper: document.getElementById('gameWrapper'),
   score: document.getElementById('scoreDisplay'),
   best: document.getElementById('bestDisplay'),
@@ -2020,6 +2026,7 @@ function drawBoss(g){
  if(!spriteFit(g.stageIndex===9?'original_guardian_nova':'original_guardian_sand',-70,-44,140,88)&&!spriteFit(g.stageIndex===9?'drone2':'drone',-64,-40,128,80)){ctx.fillStyle='#d95560';ctx.beginPath();ctx.ellipse(0,0,62,32,0,0,TAU);ctx.fill();}
  ctx.globalAlpha=1;ctx.strokeStyle='#ffde9e';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,54,0,TAU);ctx.stroke();ctx.restore();
  ctx.save();for(const q of b.shots){ctx.fillStyle='#ff704b';ctx.beginPath();ctx.arc(q.x,q.y,9,0,TAU);ctx.fill();ctx.fillStyle='#fff1b6';ctx.beginPath();ctx.arc(q.x,q.y,4,0,TAU);ctx.fill();}
+ if(usesTouchControls()){ctx.restore();return;}
  ctx.fillStyle='#10243b';roundRect(63,77,274,43,10);ctx.fill();ctx.fillStyle='#ff7d74';roundRect(77,100,246*b.hp/b.maxHp,8,4);ctx.fill();
  ctx.font='800 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText((lang==='tr'?'MUHAFIZ':'GUARDIAN')+'  '+b.hp+'/'+b.maxHp+'   '+'♥'.repeat(Math.max(0,b.hearts)),200,93);ctx.restore();
 }
@@ -2804,7 +2811,7 @@ document.getElementById('railMapTitle').textContent=lang==='tr'?'YÜKSELİŞ':'A
 const mapKey=lang+'|'+BIOMES.filter(b=>game.dist>=b.alt).length;if(mapKey!==lastMap){lastMap=mapKey;document.getElementById('railMap').innerHTML=BIOMES.map(b=>'<div class="rail-line '+(game.dist>=b.alt?'reached':'')+'"><i></i><span>'+(lang==='tr'?b.nameTr:b.nameEn)+' · '+b.alt+'m</span></div>').join('');}}
 function syncSuit(){const btn=document.getElementById('suitBtn');btn.hidden=game.mode!==MODES.MENU;const unlocked=availableSuits().length,next=SUITS.find((v,i)=>Number.isFinite(v.alt)&&!suitOwned(i));btn.textContent=(lang==='tr'?'KIYAFET: ':'SUIT: ')+(lang==='tr'?SUITS[suitIndex].tr:SUITS[suitIndex].en)+' · '+unlocked+'/'+SUITS.length+(next?' · '+next.alt+'m':'');btn.style.borderColor=SUITS[suitIndex].mid;}
 function syncHud() {syncProgress();
-  const hudKey=[lang,game.mode,game.score,bestScore,game.dist,game.combo,Math.round(game.energy),game.energy>=100,game.mission.type,game.mission.progress,game.mission.target,game.banner,game.bannerTimer>0,game.boss?.hp,game.boss?.maxHp,soundEnabled].join('|');if(hudKey===lastHud)return;lastHud=hudKey;
+  const hudKey=[lang,game.mode,game.score,bestScore,game.dist,game.combo,Math.round(game.energy),game.energy>=100,game.mission.type,game.mission.progress,game.mission.target,game.banner,game.bannerTimer>0,game.boss?.hp,game.boss?.maxHp,game.boss?.hearts,usesTouchControls(),soundEnabled].join('|');if(hudKey===lastHud)return;lastHud=hudKey;
   const s = t();
   const energyPct = Math.round(game.energy);
   const ready = game.energy >= 100;
@@ -2817,12 +2824,16 @@ function syncHud() {syncProgress();
 
   dom.energyFill.style.width = `${energyPct}%`;
   const touch = usesTouchControls();
+  const guardianTouch = touch && !!game.boss && game.mode !== MODES.OVER;
+  dom.hud.classList.toggle('guardian-touch', guardianTouch);
   dom.energyLabel.textContent = ready ? (touch?(lang==='tr'?'NOVA HAZIR':'NOVA READY'):s.energyReady) : `${energyPct}%`;
   if (dom.energyPanel) dom.energyPanel.classList.toggle('ready', ready);
 
-  dom.mission.textContent = game.boss?(lang==='tr'?'NOVA ile muhafızı vur':'Hit guardian with NOVA'):`${missionText(game.mission)} (${game.mission.progress}/${game.mission.target})`;
+  dom.mission.textContent = guardianTouch
+    ? (lang==='tr'? 'Muhafız' : 'Guardian')+' '+game.boss.hp+'/'+game.boss.maxHp+' · '+(lang==='tr'? 'Can' : 'Lives')+' '+game.boss.hearts+' · NOVA'
+    : game.boss?(lang==='tr'?'NOVA ile muhafızı vur':'Hit guardian with NOVA'):`${missionText(game.mission)} (${game.mission.progress}/${game.mission.target})`;
   if (dom.missionBar) {
-    dom.missionBar.style.width = `${Math.round(game.boss?(1-game.boss.hp/game.boss.maxHp)*100:(game.mission.progress / game.mission.target)*100)}%`;
+    dom.missionBar.style.width = `${Math.round(game.boss?(guardianTouch?game.boss.hp/game.boss.maxHp:1-game.boss.hp/game.boss.maxHp)*100:(game.mission.progress / game.mission.target)*100)}%`;
   }
   if (dom.missionWrap) dom.missionWrap.hidden = game.mode === MODES.MENU || game.mode === MODES.OVER;
   if (dom.energyPanel) dom.energyPanel.hidden = game.mode === MODES.OVER;
