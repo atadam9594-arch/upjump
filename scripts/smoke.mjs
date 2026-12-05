@@ -83,8 +83,10 @@ const storage = {
 };
 
 const source = match[1] + '\nwindow.__test = { loop, frame:()=>game.frame, energy:v=>game.energy=v, player:()=>game.player, game:()=>game, biome:getBiomeState, records:()=>({bestScore,bestAlt}), fit, setAlt:v=>{game.dist=v;totalScore(game)}, target:nextTarget, reload:()=>reloadProgress(),cloud:v=>{cloudStorage=v;reloadProgress()}, beginBoss:()=>beginBoss(game), bossHit:()=>bossHit(game), bossDamage:()=>bossDamage(game), setWallet:v=>wallet=v, bank:()=>bankRun(game), rescue:()=>rescueExpedition(game), win:()=>winExpedition(game) }';
-new Function('window', 'document', 'localStorage', 'requestAnimationFrame', 'Math', 'performance', 'cancelAnimationFrame', source)(
-  window, document, storage, () => 1, Math, { now: () => 1000 }, () => {}
+let resultClock = Date.now();
+class TestDate extends Date { static now() { return resultClock; } }
+new Function('window', 'document', 'localStorage', 'requestAnimationFrame', 'Math', 'performance', 'cancelAnimationFrame', 'Date', source)(
+  window, document, storage, () => 1, Math, { now: () => 1000 }, () => {}, TestDate
 );
 
 const state = () => JSON.parse(window.render_game_to_text());
@@ -225,6 +227,12 @@ window.__test.game().starsCollected=100;window.__test.game().perfectLandings=100
 window.__test.setAlt(250);window.advanceTime(17);
 assert.equal(state().course.medal,3);assert.equal(state().course.unlocked,2);
 assert.equal(JSON.parse(records.get('upjump-campaign-medals'))[1],3);
+element('playBtn').click();
+assert.equal(state().mode,'game_over','A rapid tap after victory must keep the result on screen');
+assert.equal(state().course.stage,1);
+resultClock += 349;
+element('playBtn').click();assert.equal(state().mode,'game_over','The full 350 ms guard must elapse');
+resultClock += 1;
 element('playBtn').click();assert.equal(state().course.stage,2);assert.equal(state().course.goal,280);
 // Workshop purchases and one-time reward banking
 element('overlayMenuBtn').click();window.__test.setWallet(100);
@@ -255,7 +263,9 @@ assert.equal(state().course.mode,'daily');const dailyRoute=JSON.stringify(window
 window.startGame();assert.equal(JSON.stringify(window.__test.game().platforms.map(p=>[p.x,p.y,p.type])),dailyRoute);
 window.__test.setAlt(state().daily.goal);window.advanceTime(17);
 assert.equal(state().course.won,true);assert.equal(state().daily.reward,50);assert.ok(state().badges.includes('daily'));
+resultClock += 350;
 element('playBtn').click();assert.equal(state().course.mode,'daily');
+assert.equal(state().mode,'playing','The daily replay must enter a new run');
 window.__test.setAlt(state().daily.goal);window.advanceTime(17);assert.equal(state().daily.reward,0);
 assert.equal(Object.keys(JSON.parse(records.get('upjump-daily-history'))).length,1);
 // R10 stage map and music preferences.
