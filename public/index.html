@@ -2454,7 +2454,7 @@ function drawPlatform(p,sy){
 
 function firstLandingGuide(g) {
   if(g.mode!==MODES.PLAY||!g.openingGuide||g.boss||g.rescued||g.checkpoint||g.frame>360)return null;
-  for(const p of g.platforms)if(p.openingMarker&&!p.visited&&!p.broken)return p;
+  for(const p of g.platforms)if(p.openingMarker&&!p.visited&&!p.broken&&g.highestBounce>p.y)return p;
   return null;
 }
 
@@ -2462,9 +2462,10 @@ function drawLandingGuide(p,sy) {
   ctx.save();
   ctx.lineWidth=3;ctx.strokeStyle='#b6ffec';ctx.fillStyle='#0d3139';
   roundRect(p.x-3,sy-5,p.w+6,17,6);ctx.stroke();
-  roundRect(p.x+p.w/2-21,sy-26,42,15,5);ctx.fill();
+  const tagX=Math.min(W-49,p.x+p.w+8);
+  roundRect(tagX,sy-4,42,16,5);ctx.fill();
   ctx.fillStyle='#d6fff3';ctx.font='800 9px system-ui,sans-serif';ctx.textAlign='center';
-  ctx.fillText(lang==='tr'?'İNİŞ':'LAND',p.x+p.w/2,sy-15);
+  ctx.fillText(lang==='tr'?'İNİŞ':'LAND',tagX+21,sy+7);
   ctx.restore();
 }
 
@@ -2762,7 +2763,7 @@ function drawGame(g) {
     ctx.fillRect(0, 0, W, H);
   }
 
-  if(g.intro>0&&g.mode===MODES.PLAY&&!g.boss){ctx.save();ctx.globalAlpha=clamp(g.intro/20,0,1);ctx.fillStyle='rgba(13,35,57,.84)';roundRect(22,H*.48,356,54,12);ctx.fill();ctx.fillStyle='#fff3bb';ctx.textAlign='center';ctx.font='800 16px system-ui';ctx.fillText(g.course==='expedition'?stageName(stageFor(g)):g.course==='bonus'?(lang==='tr'?'KRİSTAL ADASI':'CRYSTAL ISLE'):g.course==='daily'?(lang==='tr'?'GÜNLÜK ROTA':'DAILY ROUTE'):(lang==='tr'?'SONSUZ YOLCULUK':'ENDLESS FLIGHT'),W/2,H*.48+22);ctx.fillStyle='#d8f5ff';ctx.font='700 11px system-ui';ctx.fillText(g.course==='endless'?(lang==='tr'?'Yüksel ve rekorunu kır':'Climb and beat your record'):goalFor(g)+'m',W/2,H*.48+40);ctx.restore();}
+  if(g.intro>0&&g.mode===MODES.PLAY&&!g.boss&&!landingGuide){ctx.save();ctx.globalAlpha=clamp(g.intro/20,0,1);ctx.fillStyle='rgba(13,35,57,.84)';roundRect(22,H*.48,356,54,12);ctx.fill();ctx.fillStyle='#fff3bb';ctx.textAlign='center';ctx.font='800 16px system-ui';ctx.fillText(g.course==='expedition'?stageName(stageFor(g)):g.course==='bonus'?(lang==='tr'?'KRİSTAL ADASI':'CRYSTAL ISLE'):g.course==='daily'?(lang==='tr'?'GÜNLÜK ROTA':'DAILY ROUTE'):(lang==='tr'?'SONSUZ YOLCULUK':'ENDLESS FLIGHT'),W/2,H*.48+22);ctx.fillStyle='#d8f5ff';ctx.font='700 11px system-ui';ctx.fillText(g.course==='endless'?(lang==='tr'?'Yüksel ve rekorunu kır':'Climb and beat your record'):goalFor(g)+'m',W/2,H*.48+40);ctx.restore();}
   // First-run subtle movement cue
   if (g.mode === MODES.PLAY && g.hintAlpha > 0.02) {
     ctx.save();
@@ -3363,3 +3364,4 @@ ensureLoop();
 </script>
 </body>
 </html>
+
