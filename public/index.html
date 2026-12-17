@@ -1666,6 +1666,7 @@ function createGame(mode = MODES.MENU) {
     shake: 0,
     hitStop: 0,
     flash: 0,
+    openingGuide:totalRuns<=3&&(selectedMode==='endless'||selectedMode==='expedition'&&selectedStage===0),
     movedOnce: false,
     hintAlpha: 1,
     endReason: 'fall',
@@ -2451,6 +2452,22 @@ function drawPlatform(p,sy){
  ctx.restore();
 }
 
+function firstLandingGuide(g) {
+  if(g.mode!==MODES.PLAY||!g.openingGuide||g.boss||g.rescued||g.checkpoint||g.frame>360)return null;
+  for(const p of g.platforms)if(p.openingMarker&&!p.visited&&!p.broken)return p;
+  return null;
+}
+
+function drawLandingGuide(p,sy) {
+  ctx.save();
+  ctx.lineWidth=3;ctx.strokeStyle='#b6ffec';ctx.fillStyle='#0d3139';
+  roundRect(p.x-3,sy-5,p.w+6,17,6);ctx.stroke();
+  roundRect(p.x+p.w/2-21,sy-26,42,15,5);ctx.fill();
+  ctx.fillStyle='#d6fff3';ctx.font='800 9px system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText(lang==='tr'?'İNİŞ':'LAND',p.x+p.w/2,sy-15);
+  ctx.restore();
+}
+
 function drawGame(g) {
   const biome = getBiomeState(g.dist);
   if(g.course==='expedition')biome.idx=stageFor(g).theme;else if(g.course==='daily')biome.idx=dailySeed(g.dailyDate)%5;else if(g.course==='bonus')biome.idx=1;
@@ -2496,10 +2513,12 @@ function drawGame(g) {
 
   for(const wind of g.winds){const sy=wind.y-g.camY;if(sy>H+100||sy<-110)continue;ctx.save();ctx.fillStyle='rgba(195,239,255,.13)';roundRect(wind.x,sy,wind.w,wind.h,9);ctx.fill();ctx.strokeStyle='rgba(227,253,255,.65)';ctx.lineWidth=1.6;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);for(let j=0;j<4;j++){const x=wind.x+16+((j*17+ambientT*wind.dir*1.6)%55+55)%55,y=sy+18+j*19;ctx.beginPath();ctx.moveTo(x-wind.dir*7,y-4);ctx.lineTo(x,y);ctx.lineTo(x-wind.dir*7,y+4);ctx.stroke();}ctx.restore();}
   // Platforms
+  const landingGuide=firstLandingGuide(g);
   g.platforms.forEach(p => {
     const sy = p.y - g.camY + p.recoil * 4.8;
     if (sy < -36 || sy > H + 36) return;
     drawPlatform(p, sy);
+    if(p===landingGuide)drawLandingGuide(p,sy);
   });
 
   // Tumbling Debris
